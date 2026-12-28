@@ -259,7 +259,7 @@ final class Plugin
     }
 
     /**
-     * Formats micros as core's receipt does, e.g. "₹380.59".
+     * Formats micros as core's receipt does, with decimals on whole amounts too, e.g. "₹380.00".
      *
      * @return \Closure(int):string
      */
@@ -267,7 +267,7 @@ final class Plugin
     {
         $service = \mindstellar\currency\CurrencyService::make();
 
-        return static fn (int $m): string => $service->money($m, $currency);
+        return static fn (int $m): string => $service->money($m, $currency, false, true);
     }
 
     /**

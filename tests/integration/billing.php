@@ -214,6 +214,7 @@ $html = (string) ob_get_clean();
 check('the receipt is a tax invoice', str_contains($html, 'Tax invoice #'), $html);
 check('with the seller\'s GSTIN and the place of supply', str_contains($html, 'GSTIN: 07AAACM1234A1Z5') && str_contains($html, 'Place of supply: Maharashtra, IN'));
 check('a summary per rate with the taxable value and the code', str_contains($html, 'Taxable value at GST 5%') && str_contains($html, '₹475.24') && str_contains($html, 'Tax code at 5%') && str_contains($html, '6109'));
+check('a whole taxable value keeps its decimals, as the other amounts do', str_contains($html, '₹100.00') && preg_match('/₹100(?!\.00)/u', $html) === 0, $html);
 pin('the tax amount shows once, on its line, not again in the summary', 1, substr_count($html, '₹23.76 (included)'));
 check('and not core\'s "not a tax invoice" line', !str_contains($html, 'not a tax invoice') && str_contains($html, 'Thank you for your order.'));
 

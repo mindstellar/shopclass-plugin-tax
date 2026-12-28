@@ -94,8 +94,8 @@ final class RatesField
         ));
         echo '<p class="help-box">' . osc_esc_html(__('Used when no country or category rate below applies. 0 charges no tax.', 'tax')) . '</p>';
 
-        $input = static function (string $name, string $id, string $value, string $label, string $error, string $width = 'num'): void {
-            osc_admin_field(array('type' => 'text', 'name' => $name, 'id' => $id, 'value' => $value, 'width' => $width, 'row' => false, 'error' => $error, 'attrs' => array('aria-label' => $label)));
+        $input = static function (string $name, string $id, string $value, string $label, string $error): void {
+            osc_admin_field(array('type' => 'text', 'name' => $name, 'id' => $id, 'value' => $value, 'width' => 'num', 'row' => false, 'error' => $error, 'attrs' => array('aria-label' => $label)));
         };
 
         osc_admin_section_heading(__('Rates by buyer country', 'tax'), 'subsection');
@@ -103,7 +103,8 @@ final class RatesField
         echo '<div class="osc-prose table-contains-actions osc-table-stack"><table class="table"><thead><tr><th>' . osc_esc_html(__('Country code', 'tax')) . '</th><th>' . osc_esc_html(__('Rate %', 'tax')) . '</th></tr></thead><tbody>';
         $n = 0;
         foreach (self::countryRows($rates, $posted) as $row) {
-            echo '<tr><td data-col-name="' . osc_esc_html(__('Country code', 'tax')) . '">';
+            // The stacked table leaves a first cell without its label.
+            echo '<tr><td data-col-name="' . osc_esc_html(__('Country code', 'tax')) . '"><span class="d-sm-none" aria-hidden="true">' . osc_esc_html(__('Country code', 'tax')) . ' </span>';
             $input('tax_country_code[]', 'tax-country-code-' . $n, $row['code'], __('Country code', 'tax'), $errorAt('country', $n, 'code'));
             echo '</td><td data-col-name="' . osc_esc_html(__('Rate %', 'tax')) . '">';
             $input('tax_country_rate[]', 'tax-country-rate-' . $n, $row['rate'], __('Rate %', 'tax'), $errorAt('country', $n, 'rate'));
@@ -116,7 +117,7 @@ final class RatesField
         osc_admin_section_heading(__('Rates by category', 'tax'), 'subsection');
         echo '<p class="help-box">' . osc_esc_html(__('A category rate wins over the country and default rates, and covers its subcategories unless one has its own. The tax code, if any, is listed on the invoice.', 'tax')) . '</p>';
         echo '<p class="help-box">' . osc_esc_html(__('Leave Country blank for every buyer, or give a two-letter code to use the rate only for buyers there. A rate for the buyer\'s country wins over a blank one.', 'tax')) . '</p>';
-        echo '<div class="osc-prose table-contains-actions osc-table-stack"><table class="table"><thead><tr><th>' . osc_esc_html(__('Category', 'tax')) . '</th><th>' . osc_esc_html(__('Country', 'tax')) . '</th><th>' . osc_esc_html(__('Rate %', 'tax')) . '</th><th>'
+        echo '<div class="table-contains-actions osc-table-stack"><table class="table"><thead><tr><th>' . osc_esc_html(__('Category', 'tax')) . '</th><th>' . osc_esc_html(__('Country', 'tax')) . '</th><th>' . osc_esc_html(__('Rate %', 'tax')) . '</th><th>'
             . osc_esc_html(__('Tax code', 'tax')) . '</th></tr></thead><tbody>';
         $n = 0;
         foreach (self::categoryRows($rates, $posted) as $row) {
@@ -136,7 +137,7 @@ final class RatesField
             echo '</td><td data-col-name="' . osc_esc_html(__('Rate %', 'tax')) . '">';
             $input('tax_category_rate[]', 'tax-category-rate-' . $n, $row['rate'], __('Rate %', 'tax'), $errorAt('category', $n, 'rate'));
             echo '</td><td data-col-name="' . osc_esc_html(__('Tax code', 'tax')) . '">';
-            $input('tax_category_code[]', 'tax-category-code-' . $n, $row['code'], __('Tax code', 'tax'), $errorAt('category', $n, 'code'), 'key');
+            $input('tax_category_code[]', 'tax-category-code-' . $n, $row['code'], __('Tax code', 'tax'), $errorAt('category', $n, 'code'));
             echo '</td></tr>';
             $n++;
         }

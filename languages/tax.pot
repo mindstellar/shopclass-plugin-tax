@@ -29,7 +29,7 @@ msgstr ""
 msgid "A category is listed twice."
 msgstr ""
 
-#: src/RatesField.php:117
+#: src/RatesField.php:118
 msgid "A category rate wins over the country and default rates, and covers its subcategories unless one has its own. The tax code, if any, is listed on the invoice."
 msgstr ""
 
@@ -61,13 +61,13 @@ msgstr ""
 msgid "Buyer tax number label"
 msgstr ""
 
-#: src/RatesField.php:119
-#: src/RatesField.php:123
-#: src/RatesField.php:132
+#: src/RatesField.php:120
+#: src/RatesField.php:124
+#: src/RatesField.php:133
 msgid "Category"
 msgstr ""
 
-#: src/RatesField.php:115
+#: src/RatesField.php:116
 msgid "Choose a category"
 msgstr ""
 
@@ -75,15 +75,15 @@ msgstr ""
 msgid "Choose a category for each category rate."
 msgstr ""
 
-#: src/RatesField.php:119
-#: src/RatesField.php:134
+#: src/RatesField.php:120
 #: src/RatesField.php:135
+#: src/RatesField.php:136
 msgid "Country"
 msgstr ""
 
 #: src/RatesField.php:103
-#: src/RatesField.php:106
 #: src/RatesField.php:107
+#: src/RatesField.php:108
 msgid "Country code"
 msgstr ""
 
@@ -120,7 +120,7 @@ msgstr ""
 msgid "Invoice title"
 msgstr ""
 
-#: src/RatesField.php:118
+#: src/RatesField.php:119
 msgid "Leave Country blank for every buyer, or give a two-letter code to use the rate only for buyers there. A rate for the buyer's country wins over a blank one."
 msgstr ""
 
@@ -174,11 +174,11 @@ msgid "Printed on every invoice, such as a VAT number."
 msgstr ""
 
 #: src/RatesField.php:103
-#: src/RatesField.php:108
 #: src/RatesField.php:109
-#: src/RatesField.php:119
-#: src/RatesField.php:136
+#: src/RatesField.php:110
+#: src/RatesField.php:120
 #: src/RatesField.php:137
+#: src/RatesField.php:138
 msgid "Rate %"
 msgstr ""
 
@@ -190,7 +190,7 @@ msgstr ""
 msgid "Rates by buyer country"
 msgstr ""
 
-#: src/RatesField.php:116
+#: src/RatesField.php:117
 msgid "Rates by category"
 msgstr ""
 
@@ -237,9 +237,9 @@ msgstr ""
 
 #: src/Invoice.php:67
 #: src/Plugin.php:227
-#: src/RatesField.php:120
-#: src/RatesField.php:138
+#: src/RatesField.php:121
 #: src/RatesField.php:139
+#: src/RatesField.php:140
 msgid "Tax code"
 msgstr ""
 
