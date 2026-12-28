@@ -9,7 +9,7 @@ require __DIR__ . '/lib/bootstrap.php';
 
 use mindstellar\tax\India\Invoice;
 
-$base = array('title' => 'Tax invoice', 'tax_id_label' => 'Tax number', 'tax_id' => '07AAACM1234A1Z5', 'code_label' => 'Tax code', 'extra' => array(array('label' => 'Keep', 'value' => 'me')), 'summary' => array(), 'rates' => array(array('part' => 'igst')));
+$base = array('title' => 'Tax invoice', 'tax_id_label' => 'Tax number', 'tax_id' => '07AAACM1234A1Z5', 'code_label' => 'Tax code', 'extra' => array(array('label' => 'Keep', 'value' => 'me')), 'summary' => array(), 'rates' => array(array('part' => 'gst')));
 
 harness_section('the invoice');
 $in = Invoice::apply($base, ctx('Delhi', 'Maharashtra'));
@@ -39,8 +39,24 @@ pin('a label the admin chose is kept', 'Our GSTIN', Invoice::apply(array('tax_id
 $narnia = Invoice::apply($base, ctx('Narnia', 'Narnia'));
 pin('a buyer state we do not know keeps the plugin\'s place of supply', array(3, null), array(count($narnia['extra']), $narnia['place_of_supply'] ?? null));
 pin('GST not applying: invoice unchanged', $base, Invoice::apply($base, ctx('Delhi', 'Bavaria', 'IN', 'DE')));
-$plain = array('rates' => array(array('part' => 'gst'))) + $base;
-pin('an order charged one unsplit GST line keeps its invoice', $plain, Invoice::apply($plain, ctx('Delhi', 'Delhi')));
-pin('CGST alone counts as split', 'HSN', Invoice::apply(array('rates' => array(array('part' => 'cgst'))) + $base, ctx('Delhi', 'Delhi'))['code_label']);
+
+harness_section('the kind of supply is what was charged');
+$supply = static fn (array $parts, array $ctx) => array_column(Invoice::apply(array('rates' => array_map(static fn ($p) => array('part' => $p), $parts)) + $base, $ctx)['extra'], 'value', 'label')['Supply'] ?? null;
+$within = 'Within the state (CGST and SGST)';
+$inter  = 'Between states (IGST)';
+pin('IGST charged in the same state', $inter, $supply(array('igst'), ctx('Delhi', 'Delhi')));
+pin('CGST and SGST charged to another state', $within, $supply(array('cgst', 'sgst'), ctx('Delhi', 'Goa')));
+pin('one unsplit line goes by the states', array($within, $inter), array($supply(array('gst'), ctx('Delhi', 'Delhi')), $supply(array('gst'), ctx('Delhi', 'Goa'))));
+pin('and has no such row when the state is unknown', null, $supply(array('gst'), ctx('Delhi', 'Dilli')));
+pin('but is a GST invoice', array('GSTIN', 'HSN'), array_values(array_intersect_key(Invoice::apply($base, ctx('Delhi', 'Dilli')), array('tax_id_label' => 1, 'code_label' => 1))));
+
+harness_section('rows a listener gives too');
+$own  = array(array('label' => 'Supply', 'value' => $inter), array('label' => 'Reverse charge', 'value' => 'No'));
+$left = static fn (array $extra, array $summary = array()): array => array_column(Invoice::withoutRepeats(array('extra' => $extra, 'summary' => $summary), $own)['extra'], 'label');
+pin('none: both stay', array('Supply', 'Reverse charge'), $left($own));
+pin('the same row again prints once', array($own[0], $own[1]), Invoice::withoutRepeats(array('extra' => array_merge($own, array($own[1]))), $own)['extra']);
+pin('its words win', array('Type of supply', 'Reverse charge applicable'), $left(array_merge($own, array(array('label' => 'Type of supply', 'value' => 'Inter'), array('label' => 'Reverse charge applicable', 'value' => 'N')))));
+pin('in the summary too', array('Supply'), $left($own, array(array('label' => 'REVERSE CHARGE', 'value' => 'N'))));
+pin('a place of supply is another fact', array('Supply', 'Reverse charge', 'Place of supply'), $left(array_merge($own, array(array('label' => 'Place of supply', 'value' => 'Goa')))));
 
 exit(harness_result());

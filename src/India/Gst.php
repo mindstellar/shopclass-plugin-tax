@@ -23,10 +23,17 @@ final class Gst
 {
     /**
      * Whether this copy of the rules runs. Asked on each call, so plugin load order does not matter.
+     * A half-uploaded folder counts as off.
      */
     public static function active(): bool
     {
-        return !class_exists('mindstellar\\taxgst\\Plugin') || defined('mindstellar\\taxgst\\Plugin::HANDS_OVER');
+        return !self::oldTaxGst() && class_exists(States::class) && class_exists(Split::class)
+            && class_exists(Gstin::class) && class_exists(Invoice::class);
+    }
+
+    private static function oldTaxGst(): bool
+    {
+        return class_exists('mindstellar\\taxgst\\Plugin') && !defined('mindstellar\\taxgst\\Plugin::HANDS_OVER');
     }
 
     /**
@@ -53,6 +60,19 @@ final class Gst
     }
 
     /**
+     * The invoice after the `tax_invoice` filter, with no GST row twice.
+     *
+     * @param array<string,mixed> $invoice
+     * @param array<string,mixed> $before  what the filter was given
+     *
+     * @return array<string,mixed>
+     */
+    public static function afterFilter(array $invoice, array $before): array
+    {
+        return self::active() ? Invoice::withoutRepeats($invoice, $before['extra'] ?? null) : $invoice;
+    }
+
+    /**
      * When GST applies, the buyer's number is a GSTIN, normalised and format-checked.
      *
      * @param array{valid:bool,value:string,message:string,label:string,ask:bool} $check
@@ -62,7 +82,7 @@ final class Gst
      */
     public static function buyerId(array $check, string $raw, array $context): array
     {
-        if (!self::active() || Split::intraState($context) === null) {
+        if (!self::active() || !Split::applies($context)) {
             return $check;
         }
         $value          = Gstin::normalise($raw);
@@ -75,7 +95,7 @@ final class Gst
         return array(
             'valid'   => $valid,
             'value'   => $value,
-            'message' => $valid ? '' : __('Enter a valid 15-character GSTIN, such as 27AAPFU0939F1ZV.', 'tax'),
+            'message' => $valid ? '' : __('Enter a 15-character GSTIN, such as 27AAPFU0939F1ZV. If you have none, leave this field empty.', 'tax'),
         ) + $check;
     }
 
@@ -109,7 +129,7 @@ final class Gst
             'tax:old_tax_gst',
             'info',
             static fn (): string => __('Tax GST is no longer needed: Tax has India GST built in. You can uninstall Tax GST.', 'tax'),
-            static fn (): bool => !self::active(),
+            static fn (): bool => self::oldTaxGst(),
             array('link' => osc_admin_base_url(true) . '?page=plugins', 'link_label' => __('Plugins', 'tax')) + $base
         );
     }

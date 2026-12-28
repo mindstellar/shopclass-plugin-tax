@@ -45,7 +45,7 @@ msgstr ""
 msgid "At the buyer country's rate, else the default rate. Free delivery is never taxed."
 msgstr ""
 
-#: src/India/Invoice.php:50
+#: src/India/Invoice.php:49
 msgid "Between states (IGST)"
 msgstr ""
 
@@ -96,12 +96,12 @@ msgstr ""
 msgid "Each category rate must be a percent from 0 to 100."
 msgstr ""
 
-#: src/BuyerId.php:49
-msgid "Enter a tax number of 4 to 20 letters and digits."
+#: src/India/Gst.php:98
+msgid "Enter a 15-character GSTIN, such as 27AAPFU0939F1ZV. If you have none, leave this field empty."
 msgstr ""
 
-#: src/India/Gst.php:78
-msgid "Enter a valid 15-character GSTIN, such as 27AAPFU0939F1ZV."
+#: src/BuyerId.php:49
+msgid "Enter a tax number of 4 to 20 letters and digits."
 msgstr ""
 
 #: src/Listener.php:63
@@ -152,11 +152,12 @@ msgstr ""
 msgid "Optional: checkout shows a field for it and the invoice prints it. Only its format is checked."
 msgstr ""
 
+#: src/India/Invoice.php:85
 #: src/Invoice.php:65
 msgid "Place of supply"
 msgstr ""
 
-#: src/India/Gst.php:113
+#: src/India/Gst.php:133
 msgid "Plugins"
 msgstr ""
 
@@ -213,7 +214,7 @@ msgstr ""
 msgid "Seller tax number"
 msgstr ""
 
-#: src/India/Gst.php:104
+#: src/India/Gst.php:124
 msgid "Set the seller state to one of India's states, so GST can be split into CGST and SGST."
 msgstr ""
 
@@ -221,7 +222,7 @@ msgstr ""
 msgid "Shown on each tax line, such as VAT or GST."
 msgstr ""
 
-#: src/India/Invoice.php:49
+#: src/India/Invoice.php:48
 msgid "Supply"
 msgstr ""
 
@@ -230,7 +231,7 @@ msgstr ""
 msgid "Tax"
 msgstr ""
 
-#: src/India/Gst.php:111
+#: src/India/Gst.php:131
 msgid "Tax GST is no longer needed: Tax has India GST built in. You can uninstall Tax GST."
 msgstr ""
 
@@ -265,7 +266,7 @@ msgstr ""
 
 #: settings.php:74
 #: settings.php:91
-#: src/India/Invoice.php:38
+#: src/India/Invoice.php:35
 #: src/Invoice.php:63
 #: src/Listener.php:160
 msgid "Tax number"
@@ -275,7 +276,7 @@ msgstr ""
 msgid "Tax number label"
 msgstr ""
 
-#: src/India/Gst.php:106
+#: src/India/Gst.php:126
 msgid "Tax settings"
 msgstr ""
 
@@ -332,7 +333,7 @@ msgstr ""
 msgid "What the invoice calls it, such as VAT number."
 msgstr ""
 
-#: src/India/Invoice.php:50
+#: src/India/Invoice.php:49
 msgid "Within the state (CGST and SGST)"
 msgstr ""
 

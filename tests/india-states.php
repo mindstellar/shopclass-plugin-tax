@@ -17,6 +17,7 @@ pin('old and short spellings', array('21', '34', '07', '07', '35'), array(
     States::code('Orissa'), States::code('Pondicherry'), States::code('NCT of Delhi'), States::code('New Delhi'), States::code('Andaman & Nicobar'),
 ));
 pin('the merged territory by either old name', array('26', '26'), array(States::code('Daman and Diu'), States::code('Dadra and Nagar Haveli')));
+pin('two-letter codes, old ones too', array('07', '27', '05', '05', '21', '36', '37', '26'), array_map(array(States::class, 'code'), array('DL', 'mh', 'UK', 'UA', 'OR', 'TG', 'AP', 'DD')));
 pin('not a state of India', null, States::code('Bavaria'));
 pin('empty', null, States::code(''));
 pin('every listed state finds itself', array(), array_values(array_filter(array_keys(States::NAMES), static fn (string $c): bool => States::code(States::NAMES[$c]) !== $c)));

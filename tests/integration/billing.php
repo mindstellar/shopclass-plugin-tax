@@ -310,7 +310,7 @@ foreach (array('1' => 'included', '0' => 'on top') as $inclusive => $name) {
     $before = $place('Delhi');
     osc_remove_filter('tax_parts', $whole);
     $html = $receipt($before);
-    check("$name: an order placed with one GST line keeps its plain invoice", $partsOf($before) === array('gst') && str_contains($html, 'Place of supply: Delhi, IN') && !str_contains($html, 'Supply: ') && !str_contains($html, 'HSN'), $html);
+    check("$name: an order placed with one GST line keeps it, on a GST invoice", $partsOf($before) === array('gst') && str_contains($html, 'GSTIN: 07AAACM1234A1Z5') && str_contains($html, 'Place of supply: 07-Delhi') && str_contains($html, 'Supply: Within the state (CGST and SGST)'), $html);
     foreach (array('Delhi' => array(array('cgst', 'sgst'), 'Within the state (CGST and SGST)', '07-Delhi'), 'Maharashtra' => array(array('igst'), 'Between states (IGST)', '27-Maharashtra')) as $state => $want) {
         $order = $place($state, array('tax_id' => '27aapfu0939f1zv'));
         $html  = $receipt($order);
@@ -322,6 +322,19 @@ foreach (array('1' => 'included', '0' => 'on top') as $inclusive => $name) {
         pin("$name, $state: codes are HSN on the frozen invoice", 'HSN', \mindstellar\billing\DocumentStore::invoiceOf($order->getId())?->data['wording']['code_label'] ?? null);
     }
 }
+$ownParts   = static fn ($parts, $ctx) => $ctx['same_state'] ? array(array('id' => 'cgst', 'label' => 'CGST', 'share' => 5000), array('id' => 'sgst', 'label' => 'SGST', 'share' => 5000)) : array(array('id' => 'igst', 'label' => 'IGST', 'share' => 10000));
+$ownInvoice = static function ($invoice) {
+    $invoice['extra'][] = array('label' => 'Supply', 'value' => 'Inter-state');
+    $invoice['extra'][] = array('label' => 'Reverse charge', 'value' => 'No');
+
+    return $invoice;
+};
+osc_add_filter('tax_parts', $ownParts, 10);
+osc_add_filter('tax_invoice', $ownInvoice, 10);
+$html = $receipt($place('Maharashtra'));
+osc_remove_filter('tax_parts', $ownParts);
+osc_remove_filter('tax_invoice', $ownInvoice);
+pin('a site with its own GST code prints its rows once', array(1, 1, 0), array(substr_count($html, 'Supply: Inter-state'), substr_count($html, 'Reverse charge: No'), substr_count($html, 'Between states (IGST)')));
 pin('core took every line tax', array(), $warnings);
 $refused = null;
 try {

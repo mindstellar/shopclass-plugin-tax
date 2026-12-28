@@ -19,7 +19,10 @@ if (!defined('ABS_PATH')) {
 spl_autoload_register(static function (string $class): void {
     $prefix = 'mindstellar\\tax\\';
     if (strncmp($class, $prefix, strlen($prefix)) === 0) {
-        require __DIR__ . '/../../src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+        $file = (defined('TAX_DIR') ? TAX_DIR : dirname(__DIR__, 2)) . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
     }
 });
 

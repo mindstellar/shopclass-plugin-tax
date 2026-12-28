@@ -68,7 +68,10 @@ osc_add_hook(osc_plugin_path(__FILE__) . '_configure', static function () {
 
 osc_add_filter('cart_tax_lines', array(Listener::class, 'onTaxLines'), 10);
 osc_add_filter('billing_receipt_details', array(Listener::class, 'onReceipt'), 10);
-Gst::registerNotices();
+// The folder may be missing for a moment while files are uploaded one by one.
+if (class_exists(Gst::class)) {
+    Gst::registerNotices();
+}
 
 // Checkout fields and line tax came later in 7.1; on older cores the plugin works without them.
 if (class_exists('mindstellar\\billing\\event\\CheckoutFields')

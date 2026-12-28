@@ -49,7 +49,7 @@ final class BuyerId
         $refusal = __('Enter a tax number of 4 to 20 letters and digits.', 'tax');
         $valid   = $value === '' || preg_match('/^[A-Z0-9]{4,20}$/', $value) === 1;
         $default = array('valid' => $valid, 'value' => $value, 'message' => $valid ? '' : $refusal, 'label' => $label, 'ask' => true);
-        $default = Gst::buyerId($default, $raw, $context);
+        $default = class_exists(Gst::class) ? Gst::buyerId($default, $raw, $context) : $default;
         $asked   = osc_apply_filter('tax_buyer_id', $default, $raw, $context);
         if (!is_array($asked)) {
             return $default;

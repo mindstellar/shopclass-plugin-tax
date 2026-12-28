@@ -20,31 +20,39 @@ namespace mindstellar\tax\India;
 final class Split
 {
     /**
-     * True for a sale inside the seller's state, false for another state, null when GST
-     * does not apply (not India to India, or the seller's state is not set).
+     * Whether GST rules cover the sale: India to India, with the seller's state set.
+     *
+     * @param array<string,mixed> $context from Context::build()
+     */
+    public static function applies(array $context): bool
+    {
+        return strtoupper((string) ($context['seller_country'] ?? '')) === 'IN'
+            && strtoupper((string) ($context['country'] ?? '')) === 'IN'
+            && trim((string) ($context['seller_state'] ?? '')) !== '';
+    }
+
+    /**
+     * True for a sale inside the seller's state, false for another state, null when GST does not
+     * apply or a state name is unknown, so nobody can tell.
      *
      * @param array<string,mixed> $context from Context::build()
      */
     public static function intraState(array $context): ?bool
     {
-        if (strtoupper((string) ($context['seller_country'] ?? '')) !== 'IN' || strtoupper((string) ($context['country'] ?? '')) !== 'IN') {
+        if (!self::applies($context)) {
             return null;
         }
-        $seller = trim((string) ($context['seller_state'] ?? ''));
-        if ($seller === '') {
-            return null;
-        }
-        $sellerCode = States::code($seller);
-        $buyerCode  = States::code((string) ($context['state'] ?? ''));
-        if ($sellerCode !== null && $buyerCode !== null) {
-            return $sellerCode === $buyerCode;
+        $seller = States::code((string) $context['seller_state']);
+        $buyer  = States::code((string) ($context['state'] ?? ''));
+        if ($seller !== null && $buyer !== null) {
+            return $seller === $buyer;
         }
 
-        return !empty($context['same_state']);
+        return empty($context['same_state']) ? null : true;
     }
 
     /**
-     * CGST and SGST, or IGST; the given parts when GST does not apply.
+     * CGST and SGST, or IGST; the given parts when intraState() cannot tell.
      *
      * @param array<int,array{id:string,label:string,share:int}> $parts
      * @param array<string,mixed>                                $context

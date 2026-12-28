@@ -120,7 +120,7 @@ final class Plugin
         $taxable    = array_merge(self::afterDiscount($taxable, $off['items'], $step), self::afterDiscount($shipping, $off['shipping'], $step));
 
         $default = Parts::single($config->label);
-        $split   = Gst::parts($default, $context);
+        $split   = class_exists(Gst::class) ? Gst::parts($default, $context) : $default;
         // Core drops tax lines past its limit, so a GST split that would not fit is left out.
         if (count(array_unique(array_filter(array_column($taxable, 'bp')))) * count($split) <= $room) {
             $default = $split;
@@ -247,10 +247,15 @@ final class Plugin
         $address    = is_array($fulfilment['address'] ?? null) ? $fulfilment['address'] : array();
         $discounted = array_filter($lines, static fn (array $l): bool => $l['kind'] === OrderLineStore::KIND_DISCOUNT) !== array();
         $context    = Context::build($config, $address, $order->getCurrency(), $order->getUserId());
-        $invoice    = Gst::invoice(Invoice::build($config, $taxes, $address, $discounted), $context, $order);
-        $invoice    = osc_apply_filter('tax_invoice', $invoice, $order, $context);
+        $india      = class_exists(Gst::class);
+        $built      = Invoice::build($config, $taxes, $address, $discounted);
+        $built      = $india ? Gst::invoice($built, $context, $order) : $built;
+        $invoice    = osc_apply_filter('tax_invoice', $built, $order, $context);
+        if (!is_array($invoice)) {
+            return array();
+        }
 
-        return is_array($invoice) ? $invoice : array();
+        return $india ? Gst::afterFilter($invoice, $built) : $invoice;
     }
 
     /**

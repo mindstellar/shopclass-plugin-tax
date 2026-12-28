@@ -23,7 +23,8 @@ final class Gstin
 
     public static function normalise(string $raw): string
     {
-        return strtoupper((string) preg_replace('/[\s.\-]+/', '', $raw));
+        // \p{Cf} is the invisible characters a paste can bring.
+        return strtoupper(preg_replace('/[\s.\-\p{Cf}]+/u', '', $raw) ?? $raw);
     }
 
     public static function isValid(string $gstin): bool
@@ -31,7 +32,7 @@ final class Gstin
         if (!preg_match('/^(\d{2})[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/', $gstin, $m)) {
             return false;
         }
-        if (!isset(States::NAMES[$m[1]])) {
+        if (States::gstinState($m[1]) === null) {
             return false;
         }
 
@@ -43,9 +44,7 @@ final class Gstin
      */
     public static function stateCode(string $gstin): ?string
     {
-        $code = substr($gstin, 0, 2);
-
-        return self::isValid($gstin) && isset(States::NAMES[$code]) ? $code : null;
+        return self::isValid($gstin) ? substr($gstin, 0, 2) : null;
     }
 
     /**

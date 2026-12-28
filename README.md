@@ -50,9 +50,10 @@ With no rate table saved, the plugin adds nothing.
 With Seller country `IN` and a Seller state such as Delhi, a sale to a buyer in India is split by itself:
 
 - Buyer in the seller's state: CGST and SGST, each half the rate (18% shows as CGST 9% + SGST 9%). Another state: IGST at the full rate. The two halves always add up to the unsplit tax.
+- A row your own `tax_invoice` code adds, such as Reverse charge, takes the place of the built-in one.
 - The invoice calls the seller's number GSTIN and the tax codes HSN. It adds the place of supply (such as `07-Delhi`), the kind of supply, "Reverse charge: No" and the state code of the buyer's GSTIN.
 - The buyer's tax number, when asked, must be a GSTIN. Format, state code and check digit are checked, not the GST portal.
-- States are matched by GST state code, so "Delhi", "NCT of Delhi" and "New Delhi" are one state.
+- States are matched by GST state code, so "Delhi", "NCT of Delhi", "New Delhi" and "DL" are one state. A name it does not know keeps the single tax line.
 - Any other sale, or no seller state, keeps the single tax line. So does a cart whose split would need more than 20 tax lines.
 - Not included: e-invoicing (IRN and QR code), reverse charge per category, cess, composition scheme rules.
 

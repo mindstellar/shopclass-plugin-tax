@@ -52,6 +52,7 @@ foreach (array('included' => true, 'on top' => false) as $name => $inclusive) {
     pin("$name: the tax is the unsplit tax to the paisa", array($whole, $whole), array($sum($lines($delhi, $c)), $sum($lines($goa, $c))));
 }
 pin('no seller state: one line', array('tax.gst.18'), $ids($lines($delhi, $config(true, 'IN', ''))));
+pin('a buyer\'s state nobody knows: one line, the same tax', array(array('tax.gst.18'), $sum($lines($goa, $config()))), array($ids($lines(array('country' => 'IN', 'state' => 'Dilli'), $config())), $sum($lines(array('country' => 'IN', 'state' => 'Dilli'), $config()))));
 pin('a buyer abroad: one line', array('tax.gst.18'), $ids($lines(array('country' => 'DE', 'state' => 'Goa'), $config())));
 pin('a seller abroad: one line, wherever the buyer is', array(array('tax.gst.18'), array('tax.gst.18'), array('tax.gst.18')), array(
     $ids($lines($delhi, $config(true, 'DE', 'Delhi'))), $ids($lines(array(), $config(true, 'DE', 'Delhi'))), $ids($lines(array('country' => 'DE', 'state' => 'Delhi'), $config(true, 'DE', 'Delhi'))),

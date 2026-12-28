@@ -32,6 +32,20 @@ final class States
         '35' => 'Andaman and Nicobar Islands', '36' => 'Telangana', '37' => 'Andhra Pradesh', '38' => 'Ladakh',
     );
 
+    /** @var array<string,string> codes found in a GSTIN but not used as a buyer's state */
+    private const GSTIN_ONLY = array('25' => 'Daman and Diu', '28' => 'Andhra Pradesh', '97' => 'Other Territory');
+
+    /** @var array<string,string> two-letter codes, old ones included => code */
+    private const LETTERS = array(
+        'jk' => '01', 'hp' => '02', 'pb' => '03', 'ch' => '04', 'uk' => '05', 'ut' => '05', 'ua' => '05',
+        'hr' => '06', 'dl' => '07', 'rj' => '08', 'up' => '09', 'br' => '10', 'sk' => '11', 'ar' => '12',
+        'nl' => '13', 'mn' => '14', 'mz' => '15', 'tr' => '16', 'ml' => '17', 'as' => '18', 'wb' => '19',
+        'jh' => '20', 'od' => '21', 'or' => '21', 'cg' => '22', 'ct' => '22', 'mp' => '23', 'gj' => '24',
+        'dh' => '26', 'dn' => '26', 'dd' => '26', 'mh' => '27', 'ka' => '29', 'ga' => '30', 'ld' => '31',
+        'kl' => '32', 'tn' => '33', 'py' => '34', 'an' => '35', 'ts' => '36', 'tg' => '36', 'ap' => '37',
+        'ad' => '37', 'la' => '38',
+    );
+
     /** @var array<string,string> other spellings => code */
     private const ALIASES = array(
         'nct of delhi' => '07', 'new delhi' => '07', 'national capital territory of delhi' => '07',
@@ -40,7 +54,7 @@ final class States
     );
 
     /**
-     * The GST state code for a state name, or null when it is not one of India's.
+     * The GST state code for a state name or its two letters, or null when it is not one of India's.
      */
     public static function code(string $name): ?string
     {
@@ -48,8 +62,9 @@ final class States
         if ($key === '') {
             return null;
         }
-        if (isset(self::ALIASES[$key])) {
-            return self::ALIASES[$key];
+        $code = self::ALIASES[$key] ?? self::LETTERS[$key] ?? null;
+        if ($code !== null) {
+            return $code;
         }
         foreach (self::NAMES as $code => $label) {
             $code = (string) $code;
@@ -59,6 +74,14 @@ final class States
         }
 
         return null;
+    }
+
+    /**
+     * The name of a state code in a GSTIN, or null when there is no such code.
+     */
+    public static function gstinState(string $code): ?string
+    {
+        return self::NAMES[$code] ?? self::GSTIN_ONLY[$code] ?? null;
     }
 
     private static function fold(string $name): string

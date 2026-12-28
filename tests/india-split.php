@@ -17,10 +17,13 @@ harness_section('which supply');
 pin('same state', true, Split::intraState(ctx('Delhi', 'Delhi')));
 pin('another state', false, Split::intraState(ctx('Delhi', 'Maharashtra')));
 pin('spelled differently, still the same state', true, Split::intraState(ctx('Delhi', 'NCT of Delhi')));
-pin('state names we do not know fall back to the plugin\'s answer', array(true, false), array(
-    Split::intraState(ctx('Narnia', 'Narnia')), Split::intraState(ctx('Narnia', 'Oz')),
+pin('names we do not know: equal texts are one state, others cannot be told', array(true, null), array(
+    Split::intraState(ctx('Narnia', 'narnia')), Split::intraState(ctx('Narnia', 'Oz')),
 ));
-pin('a known buyer state against an unknown seller state is not the same', false, Split::intraState(ctx('Narnia', 'Delhi')));
+pin('one known and one unknown name cannot be told either', array(null, null), array(Split::intraState(ctx('Narnia', 'Delhi')), Split::intraState(ctx('Delhi', 'Dilli'))));
+pin('two-letter codes are states', array(true, false, false, true), array(
+    Split::intraState(ctx('DL', 'Delhi')), Split::intraState(ctx('DL', 'Maharashtra')), Split::intraState(ctx('DL', 'MH')), Split::intraState(ctx('Uttarakhand', 'UK')),
+));
 pin('seller state not set: GST does not apply', null, Split::intraState(ctx('', 'Delhi')));
 pin('buyer abroad: GST does not apply', null, Split::intraState(ctx('Delhi', 'Bavaria', 'IN', 'DE')));
 pin('seller abroad: GST does not apply', null, Split::intraState(ctx('Bavaria', 'Delhi', 'DE', 'IN')));
@@ -33,6 +36,7 @@ pin('that sum to the whole', 10000, $shares($intra));
 $inter = Split::parts($default, ctx('Delhi', 'Maharashtra'));
 pin('other state: IGST alone', array('igst'), $ids($inter));
 pin('at the full share', 10000, $shares($inter));
+pin('states nobody can tell apart keep the one tax', $default, Split::parts($default, ctx('Delhi', 'Dilli')));
 pin('GST not applying leaves the default parts alone', $default, Split::parts($default, ctx('Delhi', 'Bavaria', 'IN', 'DE')));
 
 exit(harness_result());
