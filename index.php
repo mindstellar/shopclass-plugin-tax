@@ -2,7 +2,7 @@
 /*
 Plugin Name: Tax
 Plugin URI: https://github.com/mindstellar/shopclass-plugin-tax
-Description: Tax on every cart and order, for any country: a default rate, rates by buyer country and by category, prices with or without tax, each line's own tax, an optional buyer tax number, and the receipt as a tax invoice. Other plugins can change the rate of a line, split a tax into parts and add to the invoice.
+Description: Tax on every cart and order, for any country: a default rate, rates by buyer country and by category, prices with or without tax, each line's own tax, an optional buyer tax number, and the receipt as a tax invoice. India GST is built in: CGST and SGST or IGST, GSTIN and HSN. Other plugins can change the rate of a line, split a tax into parts and add to the invoice.
 Version: 0.3.2
 Author: Navjot Tomer (Mindstellar)
 Author URI: https://mindstellar.com
@@ -23,6 +23,7 @@ Modes: shop
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+use mindstellar\tax\India\Gst;
 use mindstellar\tax\Listener;
 use mindstellar\tax\Plugin;
 
@@ -67,6 +68,7 @@ osc_add_hook(osc_plugin_path(__FILE__) . '_configure', static function () {
 
 osc_add_filter('cart_tax_lines', array(Listener::class, 'onTaxLines'), 10);
 osc_add_filter('billing_receipt_details', array(Listener::class, 'onReceipt'), 10);
+Gst::registerNotices();
 
 // Checkout fields and line tax came later in 7.1; on older cores the plugin works without them.
 if (class_exists('mindstellar\\billing\\event\\CheckoutFields')

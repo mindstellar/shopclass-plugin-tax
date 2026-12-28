@@ -9,7 +9,7 @@
  * The plugin against core's real cart pricer, checkout and receipt on a scratch database: a
  * quote carries included tax that leaves the total alone, the order stores it with amount 0,
  * the receipt prints as a tax invoice, exclusive tax adds to the total, and core accepts the
- * settings page and its rate table.
+ * settings page and its rate table. An Indian seller's orders carry CGST and SGST, or IGST.
  *
  * Needs core's scratch MySQL (see core's tests/lib/scratchdb.php) and a core with shop mode;
  * on any other core it skips. Usage:
@@ -66,6 +66,19 @@ foreach (array('enabled_users' => '1', 'language' => 'en_US', 'currency' => 'INR
 }
 scratchdb_forget_cache();
 osc_reset_preferences();
+
+// The admin form parts ask for these; core's test kit has no stand-in.
+if (!function_exists('osc_admin_base_path')) {
+    function osc_admin_base_path()
+    {
+        return ABS_PATH . 'oc-admin/';
+    }
+
+    function osc_admin_base_url($with_index = false)
+    {
+        return 'https://example.test/oc-admin/' . ($with_index ? 'index.php' : '');
+    }
+}
 
 final class TaxFakeGateway implements PaymentGateway
 {
@@ -161,7 +174,7 @@ $form = (string) ob_get_clean();
 check('the table draws the stored rows and blank ones', str_contains($form, 'name="tax_default"') && str_contains($form, 'value="DE"') && substr_count($form, 'name="tax_country_code[]"') === 4 && str_contains($form, 'Clothing › Tees'), $form);
 
 osc_set_preference('rates', $json, Plugin::PAGE);
-foreach (array('seller_country' => 'IN', 'seller_state' => 'Delhi', 'seller_tax_id' => '07AAACM1234A1Z5', 'tax_label' => 'GST', 'tax_id_label' => 'GSTIN') as $k => $v) {
+foreach (array('seller_country' => 'AU', 'seller_state' => 'Victoria', 'seller_tax_id' => '07AAACM1234A1Z5', 'tax_label' => 'GST', 'tax_id_label' => 'GSTIN') as $k => $v) {
     osc_set_preference($k, $v, Plugin::PAGE);
 }
 osc_reset_preferences();
@@ -239,7 +252,7 @@ if ($hasLineTax) {
     $off   = static fn ($lines) => array_merge((array) $lines, array(array('id' => 'discount.test', 'label' => 'Test', 'amount' => -$m(33.33), 'currency' => 'INR')));
     osc_add_filter('tax_parts', $split, 10);
     osc_add_filter('cart_discount_lines', $off, 10);
-    $q = $quote(array('address' => CartPricer::quoteAddress('IN', 'Delhi', '110001')));
+    $q = $quote(array('address' => CartPricer::quoteAddress('AU', 'Victoria', '3000')));
     pin('four tax lines', 4, count($q->extraLines('tax')));
     check('core accepts the two-part split after a discount', $lineTaxSums($q));
     pin('the book pays 9% + 9%', array(900, 900), array_column($q->lineTax('item', 1)?->parts ?? array(), 'bp'));
@@ -271,6 +284,52 @@ if ($hasLineTax) {
     pin('and the buyer\'s number is printed', array(array('label' => 'VAT number', 'value' => 'DE123456789')), $invoice?->data['buyer']['fields'] ?? null);
     osc_remove_filter('tax_invoice', $hsn);
 }
+
+harness_section('an Indian seller');
+foreach (array('seller_country' => 'IN', 'seller_state' => 'Delhi', 'seller_tax_id' => '07AAACM1234A1Z5', 'tax_id_label' => 'Tax number', 'ask_buyer_tax_id' => 'optional') as $k => $v) {
+    osc_set_preference($k, $v, Plugin::PAGE);
+}
+$place = static function (string $state, array $fields = array()) use ($buyer, $cart, $address): Order {
+    $placed = (new GoodsCheckout())->place($buyer, $cart, array('state' => $state) + $address, 'standard', 'fake', '', null, $fields)['order'];
+    Billing::markPaid(OrderStore::find($placed->getId()), 'ext-gst-' . $placed->getId());
+
+    return OrderStore::find($placed->getId());
+};
+$receipt = static function (Order $order): string {
+    ob_start();
+    Receipts::render($order, 'https://example.test/', 'Back');
+
+    return (string) ob_get_clean();
+};
+$partsOf  = static fn (Order $order): array => array_values(array_unique(array_map(static fn ($l) => $l['meta']['part'], array_values(array_filter(OrderLineStore::ofOrder($order->getId()), static fn ($l) => $l['kind'] === 'tax')))));
+$whole    = static fn ($parts) => array(array('id' => 'gst', 'label' => 'GST', 'share' => 10000));
+foreach (array('1' => 'included', '0' => 'on top') as $inclusive => $name) {
+    osc_set_preference('prices_include_tax', (string) $inclusive, Plugin::PAGE, 'BOOLEAN');
+    osc_reset_preferences();
+    osc_add_filter('tax_parts', $whole, 10);
+    $before = $place('Delhi');
+    osc_remove_filter('tax_parts', $whole);
+    $html = $receipt($before);
+    check("$name: an order placed with one GST line keeps its plain invoice", $partsOf($before) === array('gst') && str_contains($html, 'Place of supply: Delhi, IN') && !str_contains($html, 'Supply: ') && !str_contains($html, 'HSN'), $html);
+    foreach (array('Delhi' => array(array('cgst', 'sgst'), 'Within the state (CGST and SGST)', '07-Delhi'), 'Maharashtra' => array(array('igst'), 'Between states (IGST)', '27-Maharashtra')) as $state => $want) {
+        $order = $place($state, array('tax_id' => '27aapfu0939f1zv'));
+        $html  = $receipt($order);
+        pin("$name, $state: the parts", $want[0], $partsOf($order));
+        pin("$name, $state: the same total as with one GST line", $before->getAmount(), $order->getAmount());
+        pin("$name, $state: the lines add up to it", $order->getAmount(), (int) array_sum(array_column(OrderLineStore::ofOrder($order->getId()), 'amount')));
+        check("$name, $state: the GST invoice", str_contains($html, 'GSTIN: 07AAACM1234A1Z5') && str_contains($html, 'Place of supply: ' . $want[2]) && str_contains($html, 'Reverse charge: No') && str_contains($html, 'Buyer GSTIN state code: 27 Maharashtra'), $html);
+        pin("$name, $state: the kind of supply, once", 1, substr_count($html, 'Supply: ' . $want[1]));
+        pin("$name, $state: codes are HSN on the frozen invoice", 'HSN', \mindstellar\billing\DocumentStore::invoiceOf($order->getId())?->data['wording']['code_label'] ?? null);
+    }
+}
+pin('core took every line tax', array(), $warnings);
+$refused = null;
+try {
+    $place('Delhi', array('tax_id' => 'ABCD1234'));
+} catch (\Throwable $e) {
+    $refused = method_exists($e, 'errors') ? array_column($e->errors(), 'pointer') : array($e->getMessage());
+}
+pin('a number that is not a GSTIN is refused at its field', array('/fields/tax_id'), $refused);
 
 harness_section('currency decimals');
 pin('INR follows core: two decimals', 10000, \mindstellar\tax\Currency::step('INR'));

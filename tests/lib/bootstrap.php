@@ -62,3 +62,15 @@ function m(float $units): int
 {
     return (int) round($units * 1000000);
 }
+
+/** What Context::build() gives for a sale. */
+function ctx(string $sellerState, string $state, string $sellerCountry = 'IN', string $country = 'IN'): array
+{
+    return array(
+        'seller_country' => $sellerCountry, 'seller_state' => $sellerState,
+        'country' => $country, 'state' => $state, 'postcode' => '',
+        'same_country' => $country === $sellerCountry,
+        'same_state' => $state !== '' && strtolower(trim($state)) === strtolower(trim($sellerState)),
+        'inclusive' => true, 'currency' => 'INR', 'user_id' => 1,
+    );
+}

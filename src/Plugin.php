@@ -16,6 +16,7 @@ namespace mindstellar\tax;
 use mindstellar\billing\Order;
 use mindstellar\billing\OrderLineStore;
 use mindstellar\settings\SettingsPageRegistry;
+use mindstellar\tax\India\Gst;
 
 /**
  * The hooks: tax lines on every cart quote and order, and the receipt as a tax invoice. The
@@ -25,6 +26,9 @@ use mindstellar\settings\SettingsPageRegistry;
 final class Plugin
 {
     public const PAGE = 'tax';
+
+    /** Tells the Tax GST plugin that India's GST rules are built in here. */
+    public const INDIA_GST = true;
 
     public static function install(): void
     {
@@ -63,10 +67,11 @@ final class Plugin
      * @param array<int,mixed>                   $lines      lines other listeners added
      * @param array<string,mixed>                $cart       core's cart
      * @param callable(int[]):array<int,int[]>   $categoryOf category ids => category chain per category id
+     * @param int                                $room       tax lines the cart still takes
      *
      * @return array<int,mixed>
      */
-    public static function lines(array $lines, array $cart, Config $config, callable $categoryOf): array
+    public static function lines(array $lines, array $cart, Config $config, callable $categoryOf, int $room = 20): array
     {
         if ($config->rates === null) {
             return $lines;
@@ -115,6 +120,11 @@ final class Plugin
         $taxable    = array_merge(self::afterDiscount($taxable, $off['items'], $step), self::afterDiscount($shipping, $off['shipping'], $step));
 
         $default = Parts::single($config->label);
+        $split   = Gst::parts($default, $context);
+        // Core drops tax lines past its limit, so a GST split that would not fit is left out.
+        if (count(array_unique(array_filter(array_column($taxable, 'bp')))) * count($split) <= $room) {
+            $default = $split;
+        }
         $parts   = Parts::normalise(osc_apply_filter('tax_parts', $default, $context), $default);
         foreach ((new Calculator($config->inclusive, $step))->lines($taxable, $parts) as $line) {
             if ($discounted) {
@@ -237,7 +247,8 @@ final class Plugin
         $address    = is_array($fulfilment['address'] ?? null) ? $fulfilment['address'] : array();
         $discounted = array_filter($lines, static fn (array $l): bool => $l['kind'] === OrderLineStore::KIND_DISCOUNT) !== array();
         $context    = Context::build($config, $address, $order->getCurrency(), $order->getUserId());
-        $invoice    = osc_apply_filter('tax_invoice', Invoice::build($config, $taxes, $address, $discounted), $order, $context);
+        $invoice    = Gst::invoice(Invoice::build($config, $taxes, $address, $discounted), $context, $order);
+        $invoice    = osc_apply_filter('tax_invoice', $invoice, $order, $context);
 
         return is_array($invoice) ? $invoice : array();
     }

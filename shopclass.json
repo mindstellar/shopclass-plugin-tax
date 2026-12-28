@@ -4,8 +4,8 @@
   "type": "plugin",
   "modes": ["shop"],
   "categories": ["integrations"],
-  "tags": ["billing", "shop", "tax", "vat", "gst", "invoice", "checkout"],
-  "short_description": "Tax on every cart and order for any country: default, country and category rates, prices with or without tax, and a tax invoice.",
+  "tags": ["billing", "shop", "tax", "vat", "gst", "india", "gstin", "hsn", "invoice", "checkout"],
+  "short_description": "Tax on every cart and order for any country: default, country and category rates, prices with or without tax, a tax invoice, and India GST.",
   "icon": "assets/icon.svg",
   "license": "GPL-3.0-or-later",
   "support": {

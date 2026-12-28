@@ -19,7 +19,7 @@ use mindstellar\tax\Plugin;
 use mindstellar\tax\Rates;
 
 $rates  = new Rates(1800, array('DE' => 1900), array(4 => array('bp' => 500, 'code' => '6109')));
-$config = static fn (array $over = array()): Config => new Config($over['inclusive'] ?? false, $over['rates'] ?? $rates, 'GST', $over['shipping'] ?? false, 'IN', 'Delhi');
+$config = static fn (array $over = array()): Config => new Config($over['inclusive'] ?? false, $over['rates'] ?? $rates, 'GST', $over['shipping'] ?? false, 'AU', 'Victoria');
 $chains = static fn (array $ids): array => array_intersect_key(array(12 => array(12, 4), 20 => array(20)), array_flip($ids));
 $cart   = static fn (array $over = array()): array => $over + array(
     'lines'          => array(
@@ -144,7 +144,7 @@ eval('namespace mindstellar\billing\event; final class CartTaxLines {
     }
     public function setLineTax(string $kind, int|string $ref, \mindstellar\billing\LineTax $tax): void { $this->set[] = array($kind, $ref, $tax); }
 }');
-$GLOBALS['settings'] = array('prices_include_tax' => true, 'tax_shipping' => true, 'tax_label' => 'GST', 'seller_country' => 'IN', 'rates' => (new Rates(1800))->toJson());
+$GLOBALS['settings'] = array('prices_include_tax' => true, 'tax_shipping' => true, 'tax_label' => 'GST', 'seller_country' => 'AU', 'rates' => (new Rates(1800))->toJson());
 function osc_settings_value($page, $name)
 {
     return $GLOBALS['settings'][$name] ?? '';

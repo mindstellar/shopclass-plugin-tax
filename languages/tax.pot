@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Tax 0.2.0\n"
+"Project-Id-Version: Tax 0.3.2\n"
 "Report-Msgid-Bugs-To: https://github.com/mindstellar/shopclass-plugin-tax/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -8,11 +8,12 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Language: \n"
 
-#: src/Rates.php:182
+#: src/Rates.php:236
 msgid "\"%s\" is not a tax code: up to 20 letters, digits, spaces, dots, dashes or slashes."
 msgstr ""
 
-#: src/Rates.php:156
+#: src/Rates.php:205
+#: src/Rates.php:230
 msgid "\"%s\" is not a two-letter country code."
 msgstr ""
 
@@ -20,11 +21,11 @@ msgstr ""
 msgid "%1$s at %2$s%%"
 msgstr ""
 
-#: src/Rates.php:162
+#: src/Rates.php:211
 msgid "%s is listed twice."
 msgstr ""
 
-#: src/Rates.php:185
+#: src/Rates.php:239
 msgid "A category is listed twice."
 msgstr ""
 
@@ -44,17 +45,25 @@ msgstr ""
 msgid "At the buyer country's rate, else the default rate. Free delivery is never taxed."
 msgstr ""
 
+#: src/India/Invoice.php:50
+msgid "Between states (IGST)"
+msgstr ""
+
 #: settings.php:78
 msgid "Buyer"
+msgstr ""
+
+#: src/India/Invoice.php:56
+msgid "Buyer GSTIN state code"
 msgstr ""
 
 #: settings.php:91
 msgid "Buyer tax number label"
 msgstr ""
 
-#: src/RatesField.php:118
-#: src/RatesField.php:122
-#: src/RatesField.php:131
+#: src/RatesField.php:119
+#: src/RatesField.php:123
+#: src/RatesField.php:132
 msgid "Category"
 msgstr ""
 
@@ -62,8 +71,14 @@ msgstr ""
 msgid "Choose a category"
 msgstr ""
 
-#: src/Rates.php:176
+#: src/Rates.php:227
 msgid "Choose a category for each category rate."
+msgstr ""
+
+#: src/RatesField.php:119
+#: src/RatesField.php:134
+#: src/RatesField.php:135
+msgid "Country"
 msgstr ""
 
 #: src/RatesField.php:103
@@ -77,12 +92,16 @@ msgstr ""
 msgid "Default rate"
 msgstr ""
 
-#: src/Rates.php:179
+#: src/Rates.php:233
 msgid "Each category rate must be a percent from 0 to 100."
 msgstr ""
 
-#: src/BuyerId.php:47
+#: src/BuyerId.php:49
 msgid "Enter a tax number of 4 to 20 letters and digits."
+msgstr ""
+
+#: src/India/Gst.php:78
+msgid "Enter a valid 15-character GSTIN, such as 27AAPFU0939F1ZV."
 msgstr ""
 
 #: src/Listener.php:63
@@ -101,8 +120,16 @@ msgstr ""
 msgid "Invoice title"
 msgstr ""
 
+#: src/RatesField.php:118
+msgid "Leave Country blank for every buyer, or give a two-letter code to use the rate only for buyers there. A rate for the buyer's country wins over a blank one."
+msgstr ""
+
 #: settings.php:44
 msgid "Listing prices already include tax"
+msgstr ""
+
+#: src/India/Invoice.php:53
+msgid "No"
 msgstr ""
 
 #: src/Invoice.php:122
@@ -129,6 +156,10 @@ msgstr ""
 msgid "Place of supply"
 msgstr ""
 
+#: src/India/Gst.php:113
+msgid "Plugins"
+msgstr ""
+
 #: settings.php:39
 msgid "Prices"
 msgstr ""
@@ -144,9 +175,9 @@ msgstr ""
 #: src/RatesField.php:103
 #: src/RatesField.php:108
 #: src/RatesField.php:109
-#: src/RatesField.php:118
-#: src/RatesField.php:133
-#: src/RatesField.php:134
+#: src/RatesField.php:119
+#: src/RatesField.php:136
+#: src/RatesField.php:137
 msgid "Rate %"
 msgstr ""
 
@@ -160,6 +191,10 @@ msgstr ""
 
 #: src/RatesField.php:116
 msgid "Rates by category"
+msgstr ""
+
+#: src/India/Invoice.php:53
+msgid "Reverse charge"
 msgstr ""
 
 #: settings.php:59
@@ -178,8 +213,16 @@ msgstr ""
 msgid "Seller tax number"
 msgstr ""
 
+#: src/India/Gst.php:104
+msgid "Set the seller state to one of India's states, so GST can be split into CGST and SGST."
+msgstr ""
+
 #: settings.php:48
 msgid "Shown on each tax line, such as VAT or GST."
+msgstr ""
+
+#: src/India/Invoice.php:49
+msgid "Supply"
 msgstr ""
 
 #: settings.php:34
@@ -187,11 +230,15 @@ msgstr ""
 msgid "Tax"
 msgstr ""
 
+#: src/India/Gst.php:111
+msgid "Tax GST is no longer needed: Tax has India GST built in. You can uninstall Tax GST."
+msgstr ""
+
 #: src/Invoice.php:67
-#: src/Plugin.php:217
-#: src/RatesField.php:119
-#: src/RatesField.php:135
-#: src/RatesField.php:136
+#: src/Plugin.php:227
+#: src/RatesField.php:120
+#: src/RatesField.php:138
+#: src/RatesField.php:139
 msgid "Tax code"
 msgstr ""
 
@@ -212,12 +259,13 @@ msgstr ""
 msgid "Tax name"
 msgstr ""
 
-#: index.php:56
+#: index.php:57
 msgid "Tax needs Shopclass 7.1 or later with shop mode and is switched off. Update Shopclass to use it."
 msgstr ""
 
 #: settings.php:74
 #: settings.php:91
+#: src/India/Invoice.php:38
 #: src/Invoice.php:63
 #: src/Listener.php:160
 msgid "Tax number"
@@ -225,6 +273,10 @@ msgstr ""
 
 #: settings.php:74
 msgid "Tax number label"
+msgstr ""
+
+#: src/India/Gst.php:106
+msgid "Tax settings"
 msgstr ""
 
 #: src/Invoice.php:105
@@ -236,15 +288,15 @@ msgstr ""
 msgid "Thank you for your order."
 msgstr ""
 
-#: src/Rates.php:190
+#: src/Rates.php:250
 msgid "That is more rates than the table holds."
 msgstr ""
 
-#: src/Rates.php:145
+#: src/Rates.php:194
 msgid "The default rate must be a percent from 0 to 100, such as 18 or 12.5."
 msgstr ""
 
-#: src/Rates.php:159
+#: src/Rates.php:208
 msgid "The rate for %s must be a percent from 0 to 100."
 msgstr ""
 
@@ -280,10 +332,10 @@ msgstr ""
 msgid "What the invoice calls it, such as VAT number."
 msgstr ""
 
-#: src/RatesField.php:119
-msgid "Country"
+#: src/India/Invoice.php:50
+msgid "Within the state (CGST and SGST)"
 msgstr ""
 
-#: src/RatesField.php:118
-msgid "Leave Country blank for every buyer, or give a two-letter code to use the rate only for buyers there. A rate for the buyer's country wins over a blank one."
+#: src/India/Invoice.php:53
+msgid "Yes"
 msgstr ""

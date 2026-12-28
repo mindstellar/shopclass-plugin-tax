@@ -23,8 +23,8 @@ $config = static fn (array $over = array()): Config => new Config(
     array_key_exists('rates', $over) ? $over['rates'] : $rates,
     'GST',
     $over['shipping'] ?? false,
-    'IN',
-    'Delhi'
+    'AU',
+    'Victoria'
 );
 // Item 1 is in Tees (12) under Clothing (4); item 2 in Books (20).
 $asked  = array();
@@ -140,7 +140,7 @@ osc_add_filter('tax_line_rate', static function ($rate, $line, $ctx) use (&$seen
     return $line['item_id'] === 2 ? array('bp' => 1200, 'code' => '4901') : $rate;
 });
 $out = Plugin::lines(array(), $cart(), $config(array('shipping' => true)), $chains);
-pin('it sees each line with its category, the table\'s rate and the context', array(array('item', 1, 12, 'category', 'Delhi'), array('item', 2, 20, 'default', 'Delhi'), array('shipping', null, 0, 'default', 'Delhi')), $seen);
+pin('it sees each line with its category, the table\'s rate and the context', array(array('item', 1, 12, 'category', 'Victoria'), array('item', 2, 20, 'default', 'Victoria'), array('shipping', null, 0, 'default', 'Victoria')), $seen);
 pin('and may change a line\'s rate and code', array('tax.gst.5' => m(25), 'tax.gst.12' => m(12), 'tax.gst.18' => m(9)), $byId($out));
 pin('the code it gave is on the line', '4901', $out[1]['meta']['lines'][0]['code']);
 reset_filters();
@@ -162,10 +162,10 @@ osc_add_filter('tax_parts', static function ($parts, $ctx) use (&$ctxSeen) {
         ? array(array('id' => 'state', 'label' => 'State tax', 'share' => 5000), array('id' => 'local', 'label' => 'Local tax', 'share' => 5000))
         : $parts;
 });
-$out = Plugin::lines(array(), $cart(array('address' => array('state' => ' delhi ', 'country' => 'IN', 'postcode' => '110017'))), $config(), $chains);
+$out = Plugin::lines(array(), $cart(array('address' => array('state' => ' victoria ', 'country' => 'AU', 'postcode' => '110017'))), $config(), $chains);
 pin('a buyer in the seller\'s state, by the filter: two halves per rate', array('tax.state.2.5' => m(12.5), 'tax.local.2.5' => m(12.5), 'tax.state.9' => m(9), 'tax.local.9' => m(9)), $byId($out));
-pin('the context it saw', array('seller_country' => 'IN', 'seller_state' => 'Delhi', 'country' => 'IN', 'state' => 'delhi', 'postcode' => '110017', 'same_country' => true, 'same_state' => true, 'inclusive' => false, 'currency' => 'INR', 'user_id' => 5), $ctxSeen);
-$out = Plugin::lines(array(), $cart(array('address' => array('state' => 'Maharashtra', 'country' => 'IN'))), $config(), $chains);
+pin('the context it saw', array('seller_country' => 'AU', 'seller_state' => 'Victoria', 'country' => 'AU', 'state' => 'victoria', 'postcode' => '110017', 'same_country' => true, 'same_state' => true, 'inclusive' => false, 'currency' => 'INR', 'user_id' => 5), $ctxSeen);
+$out = Plugin::lines(array(), $cart(array('address' => array('state' => 'Tasmania', 'country' => 'AU'))), $config(), $chains);
 pin('another state: one part', array('tax.gst.5', 'tax.gst.18'), array_column($out, 'id'));
 $out = Plugin::lines(array(), $cart(), $config(), $chains);
 pin('no address yet: the seller\'s state is assumed', 4, count($out));
@@ -176,9 +176,9 @@ reset_filters();
 
 harness_section('context');
 $ctx = Context::build($config(), array('country' => 'India', 'state' => 'Tamil  NADU'), 'inr', 0);
-pin('a country that is not a code falls back to the seller\'s', 'IN', $ctx['country']);
+pin('a country that is not a code falls back to the seller\'s', 'AU', $ctx['country']);
 pin('states compare without case or extra spaces', true, Context::fold('Tamil  NADU') === Context::fold(' tamil nadu'));
 pin('a different state is not the same', false, $ctx['same_state']);
-pin('a seller with no state never matches a buyer\'s', false, Context::build(new Config(false, null), array('state' => 'Delhi'), 'INR', 0)['same_state']);
+pin('a seller with no state never matches a buyer\'s', false, Context::build(new Config(false, null), array('state' => 'Victoria'), 'INR', 0)['same_state']);
 
 exit(harness_result());

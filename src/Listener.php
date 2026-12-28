@@ -30,8 +30,8 @@ final class Listener
     public function onTaxLines(CartTaxLines $event): void
     {
         $cart  = $event->cartArray();
-        $lines = Plugin::lines(array(), $cart, Config::fromSettings(), array(Plugin::class, 'categoryChains'));
         $room  = defined(Line::class . '::MAX_PER_EVENT') ? Line::MAX_PER_EVENT : 20;
+        $lines = Plugin::lines(array(), $cart, Config::fromSettings(), array(Plugin::class, 'categoryChains'), $room - count((array) $event->rawLines()));
         $added = 0;
         foreach ($lines as $line) {
             if (count((array) $event->rawLines()) >= $room) {

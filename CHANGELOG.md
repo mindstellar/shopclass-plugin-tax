@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0
+
+India GST is now part of Tax.
+
+### New
+- For a seller in India, orders carry CGST and SGST, or IGST for a buyer in another state. The invoice shows the GSTIN, HSN codes, place of supply and reverse charge.
+- The buyer's tax number is checked as a GSTIN when both seller and buyer are in India.
+- Notices when an Indian seller's state is missing or unknown, and when a Tax GST older than 0.3.0 is still on.
+
+### Changed
+- A shop in India that used only Tax now gets CGST and SGST, or IGST, in place of one tax line. The total is the same, and placed orders keep their lines.
+- The Tax GST plugin is no longer needed. You can uninstall it; until then only one of the two does the split.
+
 ## 0.3.2
 
 ### Changed

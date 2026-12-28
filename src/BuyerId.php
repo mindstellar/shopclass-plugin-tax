@@ -13,9 +13,11 @@ declare(strict_types=1);
 
 namespace mindstellar\tax;
 
+use mindstellar\tax\India\Gst;
+
 /**
- * The buyer's tax number, asked at checkout. Only its format is checked; a country plugin may
- * relabel, normalise or refuse it through the `tax_buyer_id` filter.
+ * The buyer's tax number, asked at checkout. Only its format is checked: a GSTIN in India, else
+ * a general one. Another plugin may relabel, normalise or refuse it through the `tax_buyer_id` filter.
  */
 final class BuyerId
 {
@@ -47,6 +49,7 @@ final class BuyerId
         $refusal = __('Enter a tax number of 4 to 20 letters and digits.', 'tax');
         $valid   = $value === '' || preg_match('/^[A-Z0-9]{4,20}$/', $value) === 1;
         $default = array('valid' => $valid, 'value' => $value, 'message' => $valid ? '' : $refusal, 'label' => $label, 'ask' => true);
+        $default = Gst::buyerId($default, $raw, $context);
         $asked   = osc_apply_filter('tax_buyer_id', $default, $raw, $context);
         if (!is_array($asked)) {
             return $default;
@@ -55,7 +58,7 @@ final class BuyerId
             'valid'   => is_bool($asked['valid'] ?? null) ? $asked['valid'] : $default['valid'],
             'value'   => is_string($asked['value'] ?? null) ? mb_substr(trim($asked['value']), 0, 100, 'UTF-8') : $default['value'],
             'message' => is_string($asked['message'] ?? null) ? trim($asked['message']) : '',
-            'label'   => is_string($asked['label'] ?? null) && trim($asked['label']) !== '' ? mb_substr(trim($asked['label']), 0, 60, 'UTF-8') : $label,
+            'label'   => is_string($asked['label'] ?? null) && trim($asked['label']) !== '' ? mb_substr(trim($asked['label']), 0, 60, 'UTF-8') : $default['label'],
             'ask'     => is_bool($asked['ask'] ?? null) ? $asked['ask'] : true,
         );
         if ($out['valid']) {

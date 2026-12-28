@@ -42,7 +42,21 @@ With no rate table saved, the plugin adds nothing.
 - All amounts are computed on the server from core's cart. Nothing in the request sets a rate or amount.
 - Each item and taxed delivery line also gets its own tax: its taxable value, the part it pays to each tax line, and its tax code. Core keeps it only when the parts add up to the tax lines exactly. Invoices show it in a Tax column, and a credit note that returns units takes those lines' own tax. On an older 7.1 core the plugin works without it.
 - Buyer tax number: only its format is checked (4 to 20 letters and digits once spaces, dots and dashes are taken out). It is stored on the order and printed on the invoice.
+- India GST: see below.
 - Invoice: when an order carries this plugin's tax, its receipt becomes a tax invoice. It shows your title (default "Tax invoice"), tax number, place of supply (buyer's state and country), taxable value and tax codes per rate, and your footer.
+
+## India GST
+
+With Seller country `IN` and a Seller state such as Delhi, a sale to a buyer in India is split by itself:
+
+- Buyer in the seller's state: CGST and SGST, each half the rate (18% shows as CGST 9% + SGST 9%). Another state: IGST at the full rate. The two halves always add up to the unsplit tax.
+- The invoice calls the seller's number GSTIN and the tax codes HSN. It adds the place of supply (such as `07-Delhi`), the kind of supply, "Reverse charge: No" and the state code of the buyer's GSTIN.
+- The buyer's tax number, when asked, must be a GSTIN. Format, state code and check digit are checked, not the GST portal.
+- States are matched by GST state code, so "Delhi", "NCT of Delhi" and "New Delhi" are one state.
+- Any other sale, or no seller state, keeps the single tax line. So does a cart whose split would need more than 20 tax lines.
+- Not included: e-invoicing (IRN and QR code), reverse charge per category, cess, composition scheme rules.
+
+The separate Tax GST plugin is no longer needed. If it is still on, only one of the two does the split, and a notice says you can uninstall it. No setting or order is lost.
 
 ## Notes / limits
 
@@ -56,9 +70,9 @@ With no rate table saved, the plugin adds nothing.
 
 ## For developers
 
-Listens to `cart_tax_lines`, `billing_receipt_details`, and on cores with checkout fields `checkout_fields`, `cart_checkout_before` and `billing_document_compose`. Fires four filters. A return value of the wrong shape is ignored.
+Listens to `cart_tax_lines`, `billing_receipt_details`, and on cores with checkout fields `checkout_fields`, `cart_checkout_before` and `billing_document_compose`. Fires five filters. A return value of the wrong shape is ignored.
 
-`$context`, passed to each:
+`$context`, passed to the first four:
 
 ```php
 array(
@@ -77,15 +91,13 @@ osc_add_filter('tax_line_rate', function ($rate, $line, $context) {
 });
 ```
 
-`tax_parts` `($parts, $context)` splits a tax into parts. Default: one part named after the Tax name setting, e.g. `array(array('id' => 'vat', 'label' => 'VAT', 'share' => 10000))`. Return 1 to 4 parts. Each has an `id` (a–z, 0–9, up to 16), a `label` and a whole `share` in basis points. Shares must sum to 10000. Each line's tax is split by largest remainder, so parts add up to the whole.
-
-The example below is the Tax GST plugin's India case.
+`tax_parts` `($parts, $context)` splits a tax into parts. Default: one part named after the Tax name setting (CGST and SGST, or IGST, for India GST), e.g. `array(array('id' => 'vat', 'label' => 'VAT', 'share' => 10000))`. Return 1 to 4 parts. Each has an `id` (a–z, 0–9, up to 16), a `label` and a whole `share` in basis points. Shares must sum to 10000. Each line's tax is split by largest remainder, so parts add up to the whole.
 
 ```php
 osc_add_filter('tax_parts', function ($parts, $context) {
-    return $context['same_state']
-        ? array(array('id' => 'cgst', 'label' => 'CGST', 'share' => 5000), array('id' => 'sgst', 'label' => 'SGST', 'share' => 5000))
-        : array(array('id' => 'igst', 'label' => 'IGST', 'share' => 10000));
+    return $context['country'] === 'CA' && $context['state'] === 'Quebec'
+        ? array(array('id' => 'gst', 'label' => 'GST', 'share' => 3339), array('id' => 'qst', 'label' => 'QST', 'share' => 6661))
+        : $parts;
 });
 ```
 
@@ -93,8 +105,8 @@ osc_add_filter('tax_parts', function ($parts, $context) {
 
 ```php
 osc_add_filter('tax_invoice', function ($invoice, $order, $context) {
-    $invoice['code_label'] = 'HSN';
-    $invoice['extra'][]    = array('label' => 'State code', 'value' => '07');
+    $invoice['code_label'] = 'Commodity code';
+    $invoice['extra'][]    = array('label' => 'Company number', 'value' => '1234567');
 
     return $invoice;
 });
@@ -113,7 +125,7 @@ osc_add_filter('tax_buyer_id', function ($check, $raw, $context) {
 });
 ```
 
-The India GST split is the separate Tax GST plugin, built on these filters.
+`tax_gst_reverse_charge` `($no, $order)`: return true to print "Reverse charge: Yes" on an India GST invoice. Amounts do not change.
 
 Tests: `./tests/run.sh` (unit), or `SHOPCLASS_CORE=../shopclass DRIFT_DB_PORT=33061 ./tests/run.sh` to add the integration test. Regenerate the template with `php tools/make-pot.php`.
 
